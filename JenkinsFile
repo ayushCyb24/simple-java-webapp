@@ -1,0 +1,28 @@
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Deploy WAR to Tomcat') {
+            steps {
+                sh '''
+                scp simple-java-webapp/target/simple-webapp.war \
+                ec2-user@172.31.36.114:/opt/tomcat/webapps/
+                '''
+            }
+        }
+
+        stage('Restart Tomcat') {
+            steps {
+                sh '''
+                ssh ec2-user@172.31.36.114 << EOF
+                /opt/tomcat/bin/shutdown.sh || true
+                sleep 5
+                /opt/tomcat/bin/startup.sh
+                EOF
+                '''
+            }
+        }
+    }
+}
+
